@@ -206,11 +206,12 @@ class Pipeline:
             print("book path is not a folder" , book_path)
             raise Exception("book path is not a folder")
 
-
+        
         image_files = sorted(glob.glob(os.path.join(book_path, "*.png")) + glob.glob(os.path.join(book_path, "*.jpg")))
         print("png_files: ", image_files)
         print("image_files[:1]: " , image_files[:1])
-
+        print("image_files" , image_files)
+        print("book_path: ", book_path)
         for image_path in image_files:
             original_img, boxes = self.one_im(image_path , padding, mirror_image,plot_image)
             print('boxes: ', boxes)
@@ -220,7 +221,7 @@ class Pipeline:
         if generate_pdf:
             pdf_images = []
             #cropped_images = sorted(glob.glob(os.path.join(output_path, "**", "*.png"), recursive=True))
-            cropped_images = sorted(glob.glob(os.path.join(self.output_path, "**", "*.png"), recursive=True),
+            cropped_images = sorted(glob.glob(os.path.join(output_folder, "**", "*.png"), recursive=True),
                             key=lambda x: int(re.search(r'page_(\d+)', os.path.basename(x)).group(1)),
                             reverse=reverse_sort_image_files)
             for img_path in cropped_images:

@@ -18,7 +18,6 @@ export const handleFolderSelect = (
   >
 ) => {
   const files = Array.from(event.target.files || []);
-  const { t } = useTranslation();
   
   if (files.length > 0) {
     // Get the path relative to the folder

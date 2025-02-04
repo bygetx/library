@@ -72,7 +72,7 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState }) => {
           />
           <div className="text-center mt-4">
             <button
-              onClick={() => processImages(setState, folderPath, chosenParams)}
+              onClick={() => processImages(setState, folderPath, chosenParams, t)}
               className="btn btn-primary"
             >
               Process Images
