@@ -1,0 +1,122 @@
+const express = require("express");
+const bodyParser = require("body-parser");
+const cors = require("cors");
+const { spawn } = require("child_process");
+const archiver = require("archiver");
+const fs = require("fs");
+
+const app = express();
+const port = 3000;
+
+// Enable CORS for all origins (or you can specify specific origins)
+app.use(cors());
+
+// Middleware to parse JSON bodies
+app.use(bodyParser.json());
+const mappp1 = { false: "clockwise", true: "counterclockwise" };
+const mappp2 = { false: "horizontal", true: "vertical" };
+
+app.post("/process-images", (req, res) => {
+  const { folderPath, chosenParams } = req.body;
+  try {
+    const command = [
+      "python3",
+      "AI/main.py",
+      "--input_path",
+      folderPath,
+      "--output_path",
+      "./output",
+      "--model_path",
+      "./AI/yolo11n.pt",
+      "--book_name",
+      chosenParams.book_name,
+      "--mirror_image",
+      String(chosenParams.mirror_image),
+      "--transposition",
+      mappp1[chosenParams.transposition],
+      "--right_to_left",
+      String(chosenParams.right_to_left),
+      "--orient",
+      mappp2[chosenParams.orient],
+      "--padding",
+      String(chosenParams.padding),
+      "--reverse_sort_image_files",
+      String(chosenParams.reverse_sort_image_files),
+    ];
+
+    // Spawn a new process to run the Python script
+    const pythonProcess = spawn(command[0], command.slice(1));
+
+    // Capture stdout from the Python script
+    pythonProcess.stdout.on("data", (data) => {
+      console.log(`stdout: ${data}`);
+    });
+
+    // Capture stderr from the Python script
+    pythonProcess.stderr.on("data", (data) => {
+      console.error(`stderr: ${data}`);
+    });
+
+    // Handle process close
+    pythonProcess.on("close", (code) => {
+      if (code === 0) {
+        res.status(200).json({
+          message: "Process completed successfully",
+          imagesFolderPath: "./output/" + chosenParams.book_name,
+          pdfBookPath: "./output/" + chosenParams.book_name + "_output.pdf",
+        });
+      } else {
+        res.status(500).json({ message: "Noooooooooooo" });
+      }
+    });
+  } catch (error) {
+    console.error("Error running command process:", error);
+    res.status(500).json({ message: "Error running process" });
+  }
+});
+
+app.post("/download-pdf", (req, res) => {
+  const { pdfBookPath, imagesFolderPath, includeCroppedImages } = req.body;
+
+  if (!pdfBookPath) {
+    return res.status(400).send("No file path provided");
+  }
+
+  if (includeCroppedImages && imagesFolderPath) {
+    debugger;
+    // Change to ZIP format instead of RAR
+    const output = fs.createWriteStream(imagesFolderPath + ".zip");
+    const archive = archiver("zip", { zlib: { level: 9 } }); // Use zip format
+
+    output.on("close", () => {
+      console.log("ZIP file has been created.");
+      res.download(output.path, "downloaded_files.zip", (err) => {
+        // Change extension to .zip
+        if (err) {
+          res.status(500).send("Error downloading the file");
+        }
+      });
+    });
+
+    archive.on("error", (err) => {
+      res.status(500).send("Error creating the archive");
+    });
+
+    archive.pipe(output);
+    archive.file(pdfBookPath, { name: "downloaded_file.pdf" });
+    archive.directory(imagesFolderPath, "cropped_images");
+    archive.finalize();
+  } else {
+    console.log("pdfBookPath link of download pdf", pdfBookPath);
+    res.download(pdfBookPath, "downloaded_file.pdf", (err) => {
+      if (err) {
+        res.status(500).send("Error downloading the file");
+      }
+    });
+  }
+});
+
+// Start the server
+app.listen(port, () => {
+  console.log(`Server running at http://localhost:${port}`);
+});

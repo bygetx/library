@@ -1,0 +1,10 @@
+rarfile
+opencv-python
+matplotlib
+ipdb
+numpy
+torch==2.0.0
+torchvision==0.15.1
+Pillow
+glob2
+ultralytics
