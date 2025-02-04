@@ -1,5 +1,9 @@
 // handlePreview.tsx
+import { useTranslation } from "react-i18next";
+
 async function applyMirrorImage(imageUrl: string): Promise<string> {
+  const { t } = useTranslation();
+  
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {

@@ -4,13 +4,18 @@ const cors = require("cors");
 const { spawn } = require("child_process");
 const archiver = require("archiver");
 const fs = require("fs");
+const path = require("path");
 
 const app = express();
 const port = 3000;
 
 // Enable CORS for all origins (or you can specify specific origins)
 app.use(cors());
-
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Content-Type");
+  next();
+});
 // Middleware to parse JSON bodies
 app.use(bodyParser.json());
 const mappp1 = { false: "clockwise", true: "counterclockwise" };
@@ -73,6 +78,31 @@ app.post("/process-images", (req, res) => {
     console.error("Error running command process:", error);
     res.status(500).json({ message: "Error running process" });
   }
+});
+app.use(express.json());
+app.post("/locales/:lng/:ns.missing.json", (req, res) => {
+  debugger;
+  const { lng, ns } = req.params;
+  const missingKeys = req.body;
+
+  console.log("__dirname", __dirname);
+  const dir = path.join(__dirname, "public", "locales", lng);
+  const filePath = path.join(dir, `${ns}.missing.json`);
+
+  // Create folder if it doesn't exist
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+
+  // Append missing keys or create the file if it doesn't exist
+  let data = {};
+  if (fs.existsSync(filePath)) {
+    data = JSON.parse(fs.readFileSync(filePath));
+  }
+  const updatedData = { ...data, ...missingKeys };
+
+  fs.writeFileSync(filePath, JSON.stringify(updatedData, null, 2));
+  res.status(200).send("Missing keys saved.");
 });
 
 app.post("/download-pdf", (req, res) => {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { preview } from "./handlePreview"; // Import the preview function
 import { InfoIconWithTooltip } from "icon-with-tooltip";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
-import tooltipMessages from "./tooltipMessages";
+import { useTranslation } from "react-i18next";
 
 const OptionsAndImagePreview: React.FC<{
   selectedImage: string | null;
@@ -26,6 +26,16 @@ const OptionsAndImagePreview: React.FC<{
       ...prevParams,
       [param]: value,
     }));
+  };
+  const { t } = useTranslation();
+
+  const tooltipMessages = {
+    Padding: t("Tooltip.Padding"),
+    ReverseSortImageFiles: t("Tooltip.ReverseSortImageFiles"),
+    RightToLeft: t("Tooltip.RightToLeft"),
+    MirrorImage: t("Tooltip.MirrorImage"),
+    Orientation: t("Tooltip.Orientation"),
+    Transposition: t("Tooltip.Transposition"),
   };
 
   // Function to trigger preview

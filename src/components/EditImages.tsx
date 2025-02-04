@@ -1,5 +1,7 @@
 // src/components/EditImages.tsx
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
+
 
 interface EditImagesProps {
   setState: (state: string) => void;
@@ -19,6 +21,8 @@ const EditImages: React.FC<EditImagesProps> = ({ setState }) => {
       alert("No file path available in localStorage");
       return;
     }
+    const { t } = useTranslation();
+    
 
     try {
       const response = await fetch("http://localhost:3000/download-pdf", {

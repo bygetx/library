@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { handleFolderSelect } from "./uploadfolderfunctions/handleFolderSelect";
 import OptionsAndImagePreview from "./uploadfolderfunctions/OptionsAndImagePreview";
 import processImages from "./uploadfolderfunctions/processImages";
+import { useTranslation } from "react-i18next";
 
 interface UploadFolderProps {
   setState: (state: string) => void;
@@ -31,14 +32,16 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState }) => {
     mirror_image: false,
   });
 
+  const { t } = useTranslation();
+
   return (
     <div className="container p-4">
-      <h1 className="text-center mb-4">Upload Folder</h1>
+      <h1 className="text-center mb-4">{t("upload folder")}</h1>
 
       {/* Folder Select */}
       <div className="mb-4">
         <label htmlFor="form-control" className="form-label">
-          Select the Book to Process (can be either rar , zip or a folder)
+          {t("Select_Book")}
         </label>
         <input
           id="form-control"

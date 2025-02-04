@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 export const handleFolderSelect = (
   event: React.ChangeEvent<HTMLInputElement>,
   setFolderPath: (path: string) => void,
@@ -16,6 +18,8 @@ export const handleFolderSelect = (
   >
 ) => {
   const files = Array.from(event.target.files || []);
+  const { t } = useTranslation();
+  
   if (files.length > 0) {
     // Get the path relative to the folder
     const webkitRelativePath = files[0].webkitRelativePath;

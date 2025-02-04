@@ -1,0 +1,12 @@
+{
+  "upload folder": "Upload Folder",
+  "title": "Title",
+  "Tooltip": {
+    "Padding": "This will control how much space is left after the predictions of the model. Higher values mean no meaningful data will be left out. However, that might lead to a lot of white space within each page (prefer higher values if images are rotated, e.g., 10 degrees, or when there's writing in the margins).",
+    "ReverseSortImageFiles": "Images are automatically sorted by name. This will allow you to reverse sort them by name instead.",
+    "RightToLeft": "This indicates which page in the sequence is first. By default, the leftmost page is first. Check to make the rightmost image first.",
+    "MirrorImage": "This will mirror the image. Check if the image is taken through a mirror or from the back of transparent paper.",
+    "Orientation": "This parameter indicates the image's orientation. By default, we assume it's horizontal. Check if the images are vertical.",
+    "Transposition": "This indicates how the vertical image is rotated. By default, we assume clockwise rotation. Check if the images are rotated counterclockwise."
+  }
+}
