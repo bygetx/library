@@ -25,6 +25,7 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState, t }) => {
     padding: number;
     reverse_sort_image_files: boolean;
     mirror_image: boolean;
+    flip_image: boolean;
   }>({
     book_name: folderPath
       ? folderPath.split("/").pop() || "Untitled Book"
@@ -35,6 +36,7 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState, t }) => {
     padding: 12,
     reverse_sort_image_files: false,
     mirror_image: false,
+    flip_image: false,
   });
 
   // Handle folder selection

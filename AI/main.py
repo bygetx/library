@@ -35,6 +35,7 @@ def main():
     parser.add_argument("--padding", type=int, default=12, help="Padding for images.")
     parser.add_argument("--reverse_sort_image_files", type=str2bool, default=False, help="Reverse sort image files.")
     parser.add_argument("--mirror_image", type=str2bool, default=False, help="Mirror the image (default: False).")
+    parser.add_argument("--flip_image", type=str2bool, default=False, help="Flip the image (default: False).")
     
     args = parser.parse_args()
     print("args")
@@ -56,7 +57,8 @@ def main():
         plot_image=args.plot_image,
         padding= args.padding,
         reverse_sort_image_files=args.reverse_sort_image_files,
-        mirror_image=args.mirror_image
+        mirror_image=args.mirror_image,
+        flip_image=args.flip_image
     )
 
 if __name__ == "__main__":

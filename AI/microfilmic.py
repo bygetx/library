@@ -195,6 +195,7 @@ class Pipeline:
         padding = kwargs.get("padding" , 12)
         reverse_sort_image_files = kwargs.get("reverse_sort_image_files" , False)
         mirror_image = kwargs.get("mirror_image" , False)
+        flip_image = kwargs.get("flip_image" , False)
 
         book_path = self.input_path
 

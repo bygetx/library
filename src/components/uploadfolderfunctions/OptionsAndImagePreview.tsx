@@ -16,6 +16,7 @@ const OptionsAndImagePreview: React.FC<{
       padding: number;
       reverse_sort_image_files: boolean;
       mirror_image: boolean;
+      flip_image: boolean;
     }>
   >;
   t: TFunction;
@@ -39,6 +40,7 @@ const OptionsAndImagePreview: React.FC<{
     mirror_image: t("tooltip.mirror_image"),
     orientation: t("tooltip.orientation"),
     transposition: t("tooltip.transposition"),
+    flip_image: t("tooltip.flip_image"),
   };
 
   // Function to trigger preview
@@ -143,6 +145,23 @@ const OptionsAndImagePreview: React.FC<{
               <label htmlFor="mirrorImage" className="form-checklabel">
                 <span>{t("mirror_image")}</span>
                 <InfoIconWithTooltip text={tooltipMessages.mirror_image} />
+              </label>
+            </div>
+
+            {/* Flip Image */}
+            <div className="form-check mb-3">
+              <input
+                type="checkbox"
+                id="flipImage"
+                checked={chosenParams.flip_image}
+                onChange={(e) =>
+                  handleParamChange("flip_image", e.target.checked)
+                }
+                className="form-check-input"
+              />
+              <label htmlFor="flipImage" className="form-check-label">
+                <span>{t("flip_image")}</span>
+                <InfoIconWithTooltip text={tooltipMessages.flip_image} />
               </label>
             </div>
 

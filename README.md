@@ -146,8 +146,6 @@ Open **two terminal windows** and navigate to the project’s root directory:
 
 to add the missing translations:
 
-````bash
+```bash
   npx i18next -c i18next-parser.config.cjs
-  ```
-
-````
+```

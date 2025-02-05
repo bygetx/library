@@ -20,6 +20,7 @@ def auto_run_pipeline():
         "padding": 12,  # Padding for the images
         "reverse_sort_image_files": False,  # Reverse the sort of image files
         "mirror_image": False,  # Whether the image is mirrored
+        "flip_image": False,  # Whether the image is flipped
     }
 
     # Prompt user for changes to defaults (optional)
@@ -51,6 +52,7 @@ def auto_run_pipeline():
         padding=default_params["padding"],
         reverse_sort_image_files=default_params["reverse_sort_image_files"],
         mirror_image=default_params["mirror_image"],
+        flip_image=default_params["flip_image"],
     )
 
 

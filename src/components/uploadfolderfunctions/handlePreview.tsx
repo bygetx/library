@@ -1,12 +1,16 @@
 import { TFunction } from "i18next";
 
-async function applyMirrorImage(imageUrl: string, t: TFunction): Promise<string> {
+async function applyMirrorImage(
+  imageUrl: string,
+  t: TFunction
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error(t("error.canvas_context_not_available")));
+      if (!ctx)
+        return reject(new Error(t("error.canvas_context_not_available")));
 
       canvas.width = img.width;
       canvas.height = img.height;
@@ -21,9 +25,37 @@ async function applyMirrorImage(imageUrl: string, t: TFunction): Promise<string>
   });
 }
 
+async function applyFlipImage(imageUrl: string, t: TFunction): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx)
+        return reject(new Error(t("error.canvas_context_not_available")));
+
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      ctx.save();
+
+      ctx.translate(img.width / 2, img.height / 2);
+      ctx.rotate(Math.PI);
+      ctx.translate(-img.width / 2, -img.height / 2);
+
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
+
+      resolve(canvas.toDataURL());
+    };
+    img.onerror = () => reject(new Error(t("error.image_loading_failed")));
+    img.src = imageUrl;
+  });
+}
+
 async function applyRotation(
   imageUrl: string,
-  transposition: boolean, 
+  transposition: boolean,
   t: TFunction
 ): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -31,7 +63,8 @@ async function applyRotation(
     img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error(t("error.canvas_context_not_available")));
+      if (!ctx)
+        return reject(new Error(t("error.canvas_context_not_available")));
 
       canvas.width = img.height;
       canvas.height = img.width;
@@ -70,6 +103,10 @@ export const preview = async (
       transformedImage = await applyMirrorImage(transformedImage, t);
     }
 
+    if (chosenParams.flip_image) {
+      transformedImage = await applyFlipImage(transformedImage, t);
+    }
+
     if (
       chosenParams.orient &&
       typeof chosenParams.transposition === "boolean"
@@ -87,7 +124,7 @@ export const preview = async (
         mirror: chosenParams.mirror_image ? t("description.mirrored") : "",
         rotation: chosenParams.transposition
           ? t("description.rotated_90_ccw")
-          : t("description.rotated_90_cw")
+          : t("description.rotated_90_cw"),
       })
     );
   } catch (error) {

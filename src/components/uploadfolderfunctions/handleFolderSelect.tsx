@@ -12,6 +12,7 @@ export const handleFolderSelect = (
       padding: number;
       reverse_sort_image_files: boolean;
       mirror_image: boolean;
+      flip_image: boolean;
     }>
   >
 ) => {

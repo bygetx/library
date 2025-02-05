@@ -47,6 +47,8 @@ app.post("/process-images", (req, res) => {
       String(chosenParams.padding),
       "--reverse_sort_image_files",
       String(chosenParams.reverse_sort_image_files),
+      "--flip_image",
+      String(chosenParams.flip_image),
     ];
 
     // Spawn a new process to run the Python script
