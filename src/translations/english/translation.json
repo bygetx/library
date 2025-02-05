@@ -14,6 +14,7 @@
     "processing_image": "Processing image"
   },
   "error_processing_images": "Error Processing Images",
+  "flip_image": "Flip Image",
   "image_preview": "Image Preview",
   "include_cropped_images": "Include Cropped Images",
   "loading": "Loading",
@@ -28,15 +29,16 @@
     "next_button_aria_label": "undefined",
     "optional_message": "undefined"
   },
-  "output_preview_page": "Output Preview Page",
   "padding": "Padding",
   "preview": "Preview",
   "process_images": "Process Images",
+  "produce_another_book?": "Produce Another Book?",
   "reverse_sort_image_files": "Reverse Sort Image Files",
   "right_to_left": "Right to Left",
   "select_book": "Select Book",
   "title": "Title",
   "tooltip": {
+    "flip_image": "This will flip the image horizontally. Use this option when the image is taken in a reversed or mirrored orientation, or when you need to correct flipped text or objects in the image.",
     "mirror_image": "This will mirror the image. Check if the image is taken through a mirror or from the back of transparent paper.",
     "orientation": "This parameter indicates the image's orientation. By default, we assume it's horizontal. Check if the images are vertical.",
     "padding": "This will control how much space is left after the predictions of the model. Higher values mean no meaningful data will be left out. However, that might lead to a lot of white space within each page (prefer higher values if images are rotated, e.g., 10 degrees, or when there's writing in the margins).",

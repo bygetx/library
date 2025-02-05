@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import UploadFolder from "./components/UploadFolder";
 import EditImages from "./components/EditImages";
-import OutputPreview from "./components/OutputPreview";
+//import OutputPreview from "./components/OutputPreview";
 import { useTranslation } from "react-i18next";
 import { TFunction } from "i18next";
 
@@ -35,7 +35,7 @@ const NavBar: React.FC<{
       >
         {t("edit_images")}
       </button>
-      <button
+      {/*<button
         onClick={() => state === "Edited" && setState("Edited")}
         className={`px-3 py-1 rounded-md ${
           state === "Edited"
@@ -45,7 +45,7 @@ const NavBar: React.FC<{
         disabled={state !== "Edited"}
       >
         {t("output_preview_page")}
-      </button>
+      </button>*/}
 
       <select
         onChange={onChangeLanguage}
@@ -83,7 +83,7 @@ const App: React.FC = () => {
       <div className="mt-4">
         {state === "None" && <UploadFolder setState={setState} t={t} />}
         {state === "Uploaded" && <EditImages setState={setState} t={t} />}
-        {state === "Edited" && <OutputPreview setState={setState} t={t} />}
+        {/*state === "Edited" && <OutputPreview setState={setState} t={t} />*/}
       </div>
     </div>
   );

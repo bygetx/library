@@ -8,7 +8,7 @@ interface EditImagesProps {
 
 const EditImages: React.FC<EditImagesProps> = ({ setState, t }) => {
   const [includeCroppedImages, setIncludeCroppedImages] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false); // Track download status
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const handleDownload = async () => {
     const pdfFilePath = localStorage.getItem("pdf_file");
@@ -20,7 +20,7 @@ const EditImages: React.FC<EditImagesProps> = ({ setState, t }) => {
     }
 
     try {
-      setIsDownloading(true); // Start loading state
+      setIsDownloading(true);
       const response = await fetch("http://localhost:3000/download-pdf", {
         method: "POST",
         headers: {
@@ -60,7 +60,7 @@ const EditImages: React.FC<EditImagesProps> = ({ setState, t }) => {
       alert(t("download_error"));
       console.error("Error:", error);
     } finally {
-      setIsDownloading(false); // End loading state
+      setIsDownloading(false);
     }
   };
 
@@ -79,15 +79,16 @@ const EditImages: React.FC<EditImagesProps> = ({ setState, t }) => {
       </div>
 
       <button
-        onClick={() => setState("Edited")}
+        onClick={() => /*setState("Edited")*/ setState("None")}
         className="mt-4 p-2 bg-blue-500 text-white rounded"
       >
-        {t("next")}
+        {t("produce_another_book?")}
+        {/*t("next")*/}
       </button>
 
       <button
         onClick={handleDownload}
-        disabled={isDownloading} // Disable while downloading
+        disabled={isDownloading}
         className={`mt-2 p-2 rounded ${
           isDownloading ? "bg-gray-400" : "bg-green-500"
         }`}
