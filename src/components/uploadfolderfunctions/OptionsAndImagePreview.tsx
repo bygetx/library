@@ -2,7 +2,7 @@ import { useState } from "react";
 import { preview } from "./handlePreview"; // Import the preview function
 import { InfoIconWithTooltip } from "icon-with-tooltip";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
-import { useTranslation } from "react-i18next";
+import { TFunction } from "i18next";
 
 const OptionsAndImagePreview: React.FC<{
   selectedImage: string | null;
@@ -18,24 +18,27 @@ const OptionsAndImagePreview: React.FC<{
       mirror_image: boolean;
     }>
   >;
-}> = ({ selectedImage, chosenParams, setChosenParams }) => {
+  t: TFunction;
+}> = ({ selectedImage, chosenParams, setChosenParams, t }) => {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [imageDescription, setImageDescription] = useState<string>("");
-  const handleParamChange = (param, value) => {
+  const handleParamChange = (
+    param: string,
+    value: string | Boolean | number
+  ) => {
     setChosenParams((prevParams) => ({
       ...prevParams,
       [param]: value,
     }));
   };
-  const { t } = useTranslation();
 
   const tooltipMessages = {
-    Padding: t("Tooltip.Padding"),
-    ReverseSortImageFiles: t("Tooltip.ReverseSortImageFiles"),
-    RightToLeft: t("Tooltip.RightToLeft"),
-    MirrorImage: t("Tooltip.MirrorImage"),
-    Orientation: t("Tooltip.Orientation"),
-    Transposition: t("Tooltip.Transposition"),
+    padding: t("tooltip.padding"),
+    reverse_sort_image_files: t("tooltip.reverse_sort_image_files"),
+    right_to_left: t("tooltip.right_to_left"),
+    mirror_image: t("tooltip.mirror_image"),
+    orientation: t("tooltip.orientation"),
+    transposition: t("tooltip.transposition"),
   };
 
   // Function to trigger preview
@@ -44,7 +47,8 @@ const OptionsAndImagePreview: React.FC<{
       selectedImage,
       { ...chosenParams, imageDescription },
       setPreviewImage,
-      setImageDescription
+      setImageDescription,
+      t
     ); // Include imageDescription
   };
 
@@ -53,12 +57,12 @@ const OptionsAndImagePreview: React.FC<{
       <div className="row">
         <div className="col-12">
           <div className="border p-4 rounded shadow-sm">
-            <h2 className="h5 mb-3">Options</h2>
+            <h2 className="h5 mb-3">{t("options")}</h2>
 
             {/* Book Name */}
             <div className="mb-3">
               <label htmlFor="bookName" className="form-label">
-                Book Name
+                {t("book_name")}
               </label>
               <input
                 type="text"
@@ -72,8 +76,8 @@ const OptionsAndImagePreview: React.FC<{
             {/* Padding */}
             <div className="mb-3">
               <label htmlFor="padding" className="form-label">
-                <span>Padding</span>
-                <InfoIconWithTooltip text={tooltipMessages.Padding} />
+                <span>{t("padding")}</span>
+                <InfoIconWithTooltip text={tooltipMessages.padding} />
               </label>
               <input
                 type="number"
@@ -101,9 +105,9 @@ const OptionsAndImagePreview: React.FC<{
                 className="form-check-input"
               />
               <label htmlFor="reverseSort" className="form-checklabel">
-                <span>Reverse Sort Image Files</span>
+                <span>{t("reverse_sort_image_files")}</span>
                 <InfoIconWithTooltip
-                  text={tooltipMessages.ReverseSortImageFiles}
+                  text={tooltipMessages.reverse_sort_image_files}
                 />
               </label>
             </div>
@@ -120,8 +124,8 @@ const OptionsAndImagePreview: React.FC<{
                 className="form-check-input"
               />
               <label htmlFor="rightToLeft" className="form-checklabel">
-                <span>Right to Left</span>
-                <InfoIconWithTooltip text={tooltipMessages.RightToLeft} />
+                <span>{t("right_to_left")}</span>
+                <InfoIconWithTooltip text={tooltipMessages.right_to_left} />
               </label>
             </div>
 
@@ -137,8 +141,8 @@ const OptionsAndImagePreview: React.FC<{
                 className="form-check-input"
               />
               <label htmlFor="mirrorImage" className="form-checklabel">
-                <span>Mirror Image</span>
-                <InfoIconWithTooltip text={tooltipMessages.MirrorImage} />
+                <span>{t("mirror_image")}</span>
+                <InfoIconWithTooltip text={tooltipMessages.mirror_image} />
               </label>
             </div>
 
@@ -152,8 +156,8 @@ const OptionsAndImagePreview: React.FC<{
                 className="form-check-input"
               />
               <label htmlFor="orientation" className="form-checklabel">
-                <span>Orientation</span>
-                <InfoIconWithTooltip text={tooltipMessages.Orientation} />
+                <span>{t("orientation")}</span>
+                <InfoIconWithTooltip text={tooltipMessages.orientation} />
               </label>
             </div>
 
@@ -170,14 +174,14 @@ const OptionsAndImagePreview: React.FC<{
                   className="form-check-input"
                 />
                 <label htmlFor="transposition" className="form-checklabel">
-                  <span>Transposition</span>
-                  <InfoIconWithTooltip text={tooltipMessages.Transposition} />
+                  <span>{t("transposition")}</span>
+                  <InfoIconWithTooltip text={tooltipMessages.transposition} />
                 </label>
               </div>
             )}
 
             <button className="btn btn-secondary" onClick={handlePreview}>
-              Preview
+              {t("preview")}
             </button>
           </div>
         </div>
@@ -187,7 +191,7 @@ const OptionsAndImagePreview: React.FC<{
             className="border p-4 rounded shadow-sm w-100 position-relative"
             style={{ maxHeight: "500px", maxWidth: "100%", overflow: "hidden" }}
           >
-            <h2 className="h5 mb-3">Image Preview</h2>
+            <h2 className="h5 mb-3">{t("image_preview")}</h2>
             {previewImage ? (
               <div className="position-relative" style={{ height: "400px" }}>
                 <TransformWrapper
@@ -218,7 +222,7 @@ const OptionsAndImagePreview: React.FC<{
                 </div>
               </div>
             ) : (
-              <p>No image selected</p>
+              <p>{t("no_image_selected")}</p>
             )}
           </div>
         </div>

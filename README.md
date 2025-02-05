@@ -18,11 +18,11 @@ export default tseslint.config({
   languageOptions: {
     // other options...
     parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
+      project: ["./tsconfig.node.json", "./tsconfig.app.json"],
       tsconfigRootDir: import.meta.dirname,
     },
   },
-})
+});
 ```
 
 - Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
@@ -31,11 +31,11 @@ export default tseslint.config({
 
 ```js
 // eslint.config.js
-import react from 'eslint-plugin-react'
+import react from "eslint-plugin-react";
 
 export default tseslint.config({
   // Set the react version
-  settings: { react: { version: '18.3' } },
+  settings: { react: { version: "18.3" } },
   plugins: {
     // Add the react plugin
     react,
@@ -44,9 +44,9 @@ export default tseslint.config({
     // other rules...
     // Enable its recommended rules
     ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
+    ...react.configs["jsx-runtime"].rules,
   },
-})
+});
 ```
 
 ---
@@ -56,12 +56,14 @@ export default tseslint.config({
 ## 📦 Python Environment Setup
 
 1. **Create a Virtual Environment:**
+
    ```bash
    python3 -m venv venv
    source venv/bin/activate
    ```
 
 2. **Install Python Dependencies:**
+
    ```bash
    pip install torch==2.0.0 torchvision==0.15.1 ultralytics
    pip install -r AI/requirements.txt
@@ -77,6 +79,7 @@ export default tseslint.config({
 ## ⚙️ Node.js & npm Setup
 
 1. **Install Node.js (v22.9.0) and npm (v11.1.0):**
+
    ```bash
    # Add your preferred method for installing Node.js and npm
    # Example using nvm:
@@ -97,6 +100,7 @@ export default tseslint.config({
 Open **two terminal windows** and navigate to the project’s root directory:
 
 1. **Run the Frontend:**
+
    ```bash
    npm run dev
    ```
@@ -111,6 +115,7 @@ Open **two terminal windows** and navigate to the project’s root directory:
 ## ❗ Troubleshooting
 
 - **Dependency Issues?**
+
   - Ensure you're using the correct versions of Node.js and npm.
   - Reinstall node modules:
     ```bash
@@ -119,6 +124,7 @@ Open **two terminal windows** and navigate to the project’s root directory:
     ```
 
 - **Virtual Environment Issues?**
+
   - Deactivate and reactivate:
     ```bash
     deactivate
@@ -136,3 +142,12 @@ Open **two terminal windows** and navigate to the project’s root directory:
 - Ensure both the frontend and backend are running simultaneously for full functionality.
 - Use `--inspect` for debugging the Node.js server if needed.
 
+## useful commands
+
+to add the missing translations:
+
+````bash
+  npx i18next -c i18next-parser.config.cjs
+  ```
+
+````

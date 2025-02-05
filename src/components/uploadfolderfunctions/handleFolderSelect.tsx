@@ -1,5 +1,3 @@
-import { useTranslation } from "react-i18next";
-
 export const handleFolderSelect = (
   event: React.ChangeEvent<HTMLInputElement>,
   setFolderPath: (path: string) => void,
@@ -18,7 +16,7 @@ export const handleFolderSelect = (
   >
 ) => {
   const files = Array.from(event.target.files || []);
-  
+
   if (files.length > 0) {
     // Get the path relative to the folder
     const webkitRelativePath = files[0].webkitRelativePath;
@@ -33,7 +31,6 @@ export const handleFolderSelect = (
 
     setFolderPath(absoluteFolderPath);
 
-    // Filter only png, jpg, and jpeg image files
     const imageFiles = files.filter((file) =>
       ["image/png", "image/jpg", "image/jpeg"].includes(file.type)
     );

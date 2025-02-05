@@ -4,6 +4,7 @@ import UploadFolder from "./components/UploadFolder";
 import EditImages from "./components/EditImages";
 import OutputPreview from "./components/OutputPreview";
 import { useTranslation } from "react-i18next";
+import { TFunction } from "i18next";
 
 const getInitialState = (): string => {
   return localStorage.getItem("state") || "None";
@@ -13,14 +14,15 @@ const NavBar: React.FC<{
   state: string;
   setState: (state: string) => void;
   onChangeLanguage: (e: React.ChangeEvent<HTMLSelectElement>) => void;
-}> = ({ state, setState, onChangeLanguage }) => {
+  t: TFunction;
+}> = ({ state, setState, onChangeLanguage, t }) => {
   return (
     <nav className="flex gap-4 p-2 bg-gray-200 rounded-md items-center">
       <button
         onClick={() => setState("None")}
         className="px-3 py-1 rounded-md bg-blue-500 text-white hover:bg-blue-600"
       >
-        Upload Folder
+        {t("upload_folder")}
       </button>
       <button
         onClick={() => state !== "None" && setState("Uploaded")}
@@ -31,7 +33,7 @@ const NavBar: React.FC<{
         }`}
         disabled={state === "None"}
       >
-        Edit Images
+        {t("edit_images")}
       </button>
       <button
         onClick={() => state === "Edited" && setState("Edited")}
@@ -42,7 +44,7 @@ const NavBar: React.FC<{
         }`}
         disabled={state !== "Edited"}
       >
-        Output Preview
+        {t("output_preview_page")}
       </button>
 
       <select
@@ -75,12 +77,13 @@ const App: React.FC = () => {
         state={state}
         setState={setState}
         onChangeLanguage={onClickChangeLanguage}
+        t={t}
       />
       <h1 className="text-center mt-4">{t("title")}</h1>
       <div className="mt-4">
-        {state === "None" && <UploadFolder setState={setState} />}
-        {state === "Uploaded" && <EditImages setState={setState} />}
-        {state === "Edited" && <OutputPreview setState={setState} />}
+        {state === "None" && <UploadFolder setState={setState} t={t} />}
+        {state === "Uploaded" && <EditImages setState={setState} t={t} />}
+        {state === "Edited" && <OutputPreview setState={setState} t={t} />}
       </div>
     </div>
   );

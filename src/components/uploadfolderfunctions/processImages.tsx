@@ -1,12 +1,8 @@
-import { useTranslation } from "react-i18next";
-
 const processImages = async (
-  setState: React.Dispatch<React.SetStateAction<string>>,
+  setState: (state: string) => void,
   folderPath: string,
-  chosenParams: Record<string, any>,
-  t
+  chosenParams: Record<string, any>
 ) => {
-
   try {
     console.log("chosenParams in processImages:", chosenParams);
 

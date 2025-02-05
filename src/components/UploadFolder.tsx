@@ -2,16 +2,19 @@ import React, { useState } from "react";
 import { handleFolderSelect } from "./uploadfolderfunctions/handleFolderSelect";
 import OptionsAndImagePreview from "./uploadfolderfunctions/OptionsAndImagePreview";
 import processImages from "./uploadfolderfunctions/processImages";
-import { useTranslation } from "react-i18next";
+import { TFunction } from "i18next";
 
 interface UploadFolderProps {
   setState: (state: string) => void;
+  t: TFunction;
 }
 
-const UploadFolder: React.FC<UploadFolderProps> = ({ setState }) => {
+const UploadFolder: React.FC<UploadFolderProps> = ({ setState, t }) => {
   const [folderPath, setFolderPath] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [loading, setLoading] = useState(false); // Loading state
+  const [error, setError] = useState<string | null>(null); // Error state
 
   // Chosen Params object
   const [chosenParams, setChosenParams] = useState<{
@@ -23,7 +26,9 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState }) => {
     reverse_sort_image_files: boolean;
     mirror_image: boolean;
   }>({
-    book_name: folderPath || "",
+    book_name: folderPath
+      ? folderPath.split("/").pop() || "Untitled Book"
+      : "Untitled Book", // Set default name
     transposition: false,
     right_to_left: false,
     orient: false,
@@ -32,16 +37,29 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState }) => {
     mirror_image: false,
   });
 
-  const { t } = useTranslation();
+  // Handle folder selection
+  const handleFolderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLoading(true); // Set loading state when folder is being processed
+    setError(null); // Reset error
+
+    handleFolderSelect(
+      e,
+      setFolderPath,
+      setImageFiles,
+      setSelectedImage,
+      setChosenParams
+    );
+    setLoading(false);
+  };
 
   return (
     <div className="container p-4">
-      <h1 className="text-center mb-4">{t("upload folder")}</h1>
+      <h1 className="text-center mb-4">{t("upload_folder")}</h1>
 
       {/* Folder Select */}
       <div className="mb-4">
         <label htmlFor="form-control" className="form-label">
-          {t("Select_Book")}
+          {t("select_book")}
         </label>
         <input
           id="form-control"
@@ -49,36 +67,49 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState }) => {
           webkitdirectory="true"
           directory="true"
           accept=".rar, .zip"
-          onChange={(e) =>
-            handleFolderSelect(
-              e,
-              setFolderPath,
-              setImageFiles,
-              setSelectedImage,
-              setChosenParams
-            )
-          }
+          onChange={handleFolderChange}
           className="form-control form-control-lg"
         />
       </div>
 
+      {/* Display error message if any */}
+      {error && <div className="alert alert-danger">{error}</div>}
+
       {/* Display Options and Preview if folder is selected */}
-      {folderPath && (
+      {folderPath && !loading && (
         <>
           <OptionsAndImagePreview
             selectedImage={selectedImage}
             chosenParams={chosenParams}
             setChosenParams={setChosenParams}
+            t={t}
           />
           <div className="text-center mt-4">
             <button
-              onClick={() => processImages(setState, folderPath, chosenParams, t)}
+              onClick={() => {
+                setLoading(true);
+                processImages(setState, folderPath, chosenParams)
+                  .catch(() => {
+                    setError(t("error_processing_images"));
+                  })
+                  .finally(() => setLoading(false));
+              }}
               className="btn btn-primary"
+              disabled={loading} // Disable button while loading
             >
-              Process Images
+              {t("process_images")}
             </button>
           </div>
         </>
+      )}
+
+      {/* Show loading indicator when loading */}
+      {loading && (
+        <div className="text-center mt-4">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">{t("loading")}</span>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,17 +1,13 @@
-// handlePreview.tsx
-import { useTranslation } from "react-i18next";
+import { TFunction } from "i18next";
 
-async function applyMirrorImage(imageUrl: string): Promise<string> {
-  const { t } = useTranslation();
-  
+async function applyMirrorImage(imageUrl: string, t: TFunction): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error("Canvas context not available"));
+      if (!ctx) return reject(new Error(t("error.canvas_context_not_available")));
 
-      // Mirror/flip horizontally
       canvas.width = img.width;
       canvas.height = img.height;
       ctx.translate(img.width, 0);
@@ -20,33 +16,31 @@ async function applyMirrorImage(imageUrl: string): Promise<string> {
 
       resolve(canvas.toDataURL());
     };
-    img.onerror = reject;
+    img.onerror = () => reject(new Error(t("error.image_loading_failed")));
     img.src = imageUrl;
   });
 }
 
 async function applyRotation(
   imageUrl: string,
-  transposition: boolean
+  transposition: boolean, 
+  t: TFunction
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error("Canvas context not available"));
+      if (!ctx) return reject(new Error(t("error.canvas_context_not_available")));
 
-      // Swap dimensions for rotation
       canvas.width = img.height;
       canvas.height = img.width;
 
       ctx.save();
       if (transposition) {
-        // Rotate 90 degrees clockwise
         ctx.translate(img.height, 0);
         ctx.rotate(Math.PI / 2);
       } else {
-        // Rotate 90 degrees counter-clockwise
         ctx.translate(0, img.width);
         ctx.rotate(-Math.PI / 2);
       }
@@ -55,17 +49,17 @@ async function applyRotation(
 
       resolve(canvas.toDataURL());
     };
-    img.onerror = reject;
+    img.onerror = () => reject(new Error(t("error.image_loading_failed")));
     img.src = imageUrl;
   });
 }
 
-// Updated preview function
 export const preview = async (
   selectedImage: string | null,
   chosenParams: { [key: string]: any },
   setPreviewImage: React.Dispatch<React.SetStateAction<string | null>>,
-  setImageDescription: React.Dispatch<React.SetStateAction<string>>
+  setImageDescription: React.Dispatch<React.SetStateAction<string>>,
+  t: TFunction
 ) => {
   if (!selectedImage) return;
 
@@ -73,7 +67,7 @@ export const preview = async (
 
   try {
     if (chosenParams.mirror_image) {
-      transformedImage = await applyMirrorImage(transformedImage);
+      transformedImage = await applyMirrorImage(transformedImage, t);
     }
 
     if (
@@ -82,18 +76,22 @@ export const preview = async (
     ) {
       transformedImage = await applyRotation(
         transformedImage,
-        chosenParams.transposition
+        chosenParams.transposition,
+        t
       );
     }
 
     setPreviewImage(transformedImage);
     setImageDescription(
-      `Processed image: ${chosenParams.mirror_image ? "mirrored, " : ""}${
-        chosenParams.transposition ? "rotated 90° CCW" : "rotated 90° CW"
-      }`
+      t("description.processed_image", {
+        mirror: chosenParams.mirror_image ? t("description.mirrored") : "",
+        rotation: chosenParams.transposition
+          ? t("description.rotated_90_ccw")
+          : t("description.rotated_90_cw")
+      })
     );
   } catch (error) {
-    console.error("Image processing failed:", error);
-    setImageDescription("Error processing image");
+    console.error(t("error.image_processing_failed"), error);
+    setImageDescription(t("error.processing_image"));
   }
 };

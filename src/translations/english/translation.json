@@ -1,12 +1,49 @@
 {
-  "upload folder": "Upload Folder",
+  "book_name": "Book Name",
+  "description": {
+    "processed_image": "Processed Image"
+  },
+  "download_error": "Download Error",
+  "download_file": "Download File",
+  "downloading": "Downloading",
+  "edit_images": "Edit Images",
+  "error": {
+    "canvas_context_not_available": "Canvas context is not available",
+    "image_loading_failed": "Image loading failed",
+    "image_processing_failed": "Image processing failed",
+    "processing_image": "Processing image"
+  },
+  "error_processing_images": "Error Processing Images",
+  "image_preview": "Image Preview",
+  "include_cropped_images": "Include Cropped Images",
+  "loading": "Loading",
+  "mirror_image": "Mirror Image",
+  "next": "Next",
+  "no_file_path_available_in_localStorage": "No file path available in localStorage",
+  "no_image_selected": "No image selected",
+  "options": "Options",
+  "orientation": "Orientation",
+  "output_preview": {
+    "hello_world": "Hello World",
+    "next_button_aria_label": "undefined",
+    "optional_message": "undefined"
+  },
+  "output_preview_page": "Output Preview Page",
+  "padding": "Padding",
+  "preview": "Preview",
+  "process_images": "Process Images",
+  "reverse_sort_image_files": "Reverse Sort Image Files",
+  "right_to_left": "Right to Left",
+  "select_book": "Select Book",
   "title": "Title",
-  "Tooltip": {
-    "Padding": "This will control how much space is left after the predictions of the model. Higher values mean no meaningful data will be left out. However, that might lead to a lot of white space within each page (prefer higher values if images are rotated, e.g., 10 degrees, or when there's writing in the margins).",
-    "ReverseSortImageFiles": "Images are automatically sorted by name. This will allow you to reverse sort them by name instead.",
-    "RightToLeft": "This indicates which page in the sequence is first. By default, the leftmost page is first. Check to make the rightmost image first.",
-    "MirrorImage": "This will mirror the image. Check if the image is taken through a mirror or from the back of transparent paper.",
-    "Orientation": "This parameter indicates the image's orientation. By default, we assume it's horizontal. Check if the images are vertical.",
-    "Transposition": "This indicates how the vertical image is rotated. By default, we assume clockwise rotation. Check if the images are rotated counterclockwise."
-  }
+  "tooltip": {
+    "mirror_image": "This will mirror the image. Check if the image is taken through a mirror or from the back of transparent paper.",
+    "orientation": "This parameter indicates the image's orientation. By default, we assume it's horizontal. Check if the images are vertical.",
+    "padding": "This will control how much space is left after the predictions of the model. Higher values mean no meaningful data will be left out. However, that might lead to a lot of white space within each page (prefer higher values if images are rotated, e.g., 10 degrees, or when there's writing in the margins).",
+    "reverse_sort_image_files": "Images are automatically sorted by name. This will allow you to reverse sort them by name instead.",
+    "right_to_left": "This indicates which page in the sequence is first. By default, the leftmost page is first. Check to make the rightmost image first.",
+    "transposition": "This indicates how the vertical image is rotated. By default, we assume clockwise rotation. Check if the images are rotated counterclockwise."
+  },
+  "transposition": "Transposition",
+  "upload_folder": "Upload Folder"
 }
