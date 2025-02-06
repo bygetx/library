@@ -1,7 +1,8 @@
 const processImages = async (
   setState: (state: string) => void,
   folderPath: string,
-  chosenParams: Record<string, any>
+  chosenParams: Record<string, any>,
+  language: string
 ) => {
   try {
     console.log("chosenParams in processImages:", chosenParams);
@@ -11,7 +12,7 @@ const processImages = async (
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ folderPath, chosenParams }),
+      body: JSON.stringify({ folderPath, chosenParams, language }),
     });
 
     const result = await response.json();

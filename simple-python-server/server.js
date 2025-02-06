@@ -16,13 +16,17 @@ app.use((req, res, next) => {
   res.header("Access-Control-Allow-Headers", "Content-Type");
   next();
 });
-// Middleware to parse JSON bodies
+
+//save a variable in app
+const language_map = {};
+app.set("language_map", language_map);
+
 app.use(bodyParser.json());
 const mappp1 = { false: "clockwise", true: "counterclockwise" };
 const mappp2 = { false: "horizontal", true: "vertical" };
 
 app.post("/process-images", (req, res) => {
-  const { folderPath, chosenParams } = req.body;
+  const { folderPath, chosenParams, language } = req.body;
   try {
     const command = [
       "python3",
@@ -49,6 +53,8 @@ app.post("/process-images", (req, res) => {
       String(chosenParams.reverse_sort_image_files),
       "--flip_image",
       String(chosenParams.flip_image),
+      "--language",
+      language,
     ];
 
     // Spawn a new process to run the Python script
@@ -70,7 +76,7 @@ app.post("/process-images", (req, res) => {
         res.status(200).json({
           message: "Process completed successfully",
           imagesFolderPath: "./output/" + chosenParams.book_name,
-          pdfBookPath: "./output/" + chosenParams.book_name + "_output.pdf",
+          pdfBookPath: "./output/" + chosenParams.book_name + ".pdf",
         });
       } else {
         res.status(500).json({ message: "Noooooooooooo" });
@@ -81,9 +87,9 @@ app.post("/process-images", (req, res) => {
     res.status(500).json({ message: "Error running process" });
   }
 });
+
 app.use(express.json());
 app.post("/locales/:lng/:ns.missing.json", (req, res) => {
-  debugger;
   const { lng, ns } = req.params;
   const missingKeys = req.body;
 
@@ -108,22 +114,23 @@ app.post("/locales/:lng/:ns.missing.json", (req, res) => {
 });
 
 app.post("/download-pdf", (req, res) => {
-  const { pdfBookPath, imagesFolderPath, includeCroppedImages } = req.body;
+  const { pdfBookPath, imagesFolderPath, includeCroppedImages, filename } =
+    req.body;
+  console.log("imagesFolderPath", imagesFolderPath);
+  console.log("pdfBookPath", pdfBookPath);
 
   if (!pdfBookPath) {
     return res.status(400).send("No file path provided");
   }
 
   if (includeCroppedImages && imagesFolderPath) {
-    debugger;
-    // Change to ZIP format instead of RAR
+    zip_name = filename + ".zip";
     const output = fs.createWriteStream(imagesFolderPath + ".zip");
-    const archive = archiver("zip", { zlib: { level: 9 } }); // Use zip format
+    const archive = archiver("zip", { zlib: { level: 9 } });
 
     output.on("close", () => {
       console.log("ZIP file has been created.");
-      res.download(output.path, "downloaded_files.zip", (err) => {
-        // Change extension to .zip
+      res.download(output.path, zip_name, (err) => {
         if (err) {
           res.status(500).send("Error downloading the file");
         }
@@ -135,12 +142,12 @@ app.post("/download-pdf", (req, res) => {
     });
 
     archive.pipe(output);
-    archive.file(pdfBookPath, { name: "downloaded_file.pdf" });
-    archive.directory(imagesFolderPath, "cropped_images");
+    archive.file(pdfBookPath, { name: filename + ".pdf" });
+    archive.directory(imagesFolderPath, filename);
     archive.finalize();
   } else {
     console.log("pdfBookPath link of download pdf", pdfBookPath);
-    res.download(pdfBookPath, "downloaded_file.pdf", (err) => {
+    res.download(pdfBookPath, filename + ".pdf", (err) => {
       if (err) {
         res.status(500).send("Error downloading the file");
       }

@@ -3,13 +3,19 @@ import { handleFolderSelect } from "./uploadfolderfunctions/handleFolderSelect";
 import OptionsAndImagePreview from "./uploadfolderfunctions/OptionsAndImagePreview";
 import processImages from "./uploadfolderfunctions/processImages";
 import { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 
 interface UploadFolderProps {
   setState: (state: string) => void;
+  setBookName: (bookName: string) => void;
   t: TFunction;
 }
 
-const UploadFolder: React.FC<UploadFolderProps> = ({ setState, t }) => {
+const UploadFolder: React.FC<UploadFolderProps> = ({
+  setState,
+  setBookName,
+  t,
+}) => {
   const [folderPath, setFolderPath] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
@@ -54,6 +60,8 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState, t }) => {
     setLoading(false);
   };
 
+  const { i18n } = useTranslation();
+
   return (
     <div className="container p-4">
       <h1 className="text-center mb-4">{t("upload_folder")}</h1>
@@ -90,7 +98,8 @@ const UploadFolder: React.FC<UploadFolderProps> = ({ setState, t }) => {
             <button
               onClick={() => {
                 setLoading(true);
-                processImages(setState, folderPath, chosenParams)
+                setBookName(chosenParams.book_name);
+                processImages(setState, folderPath, chosenParams, i18n.language)
                   .catch(() => {
                     setError(t("error_processing_images"));
                   })

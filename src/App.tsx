@@ -71,6 +71,8 @@ const App: React.FC = () => {
     i18n.changeLanguage(language);
   };
 
+  const [bookName, setBookName] = useState<string>("");
+
   return (
     <div className="p-4">
       <NavBar
@@ -81,8 +83,12 @@ const App: React.FC = () => {
       />
       <h1 className="text-center mt-4">{t("title")}</h1>
       <div className="mt-4">
-        {state === "None" && <UploadFolder setState={setState} t={t} />}
-        {state === "Uploaded" && <EditImages setState={setState} t={t} />}
+        {state === "None" && (
+          <UploadFolder setState={setState} setBookName={setBookName} t={t} />
+        )}
+        {state === "Uploaded" && (
+          <EditImages setState={setState} filename={bookName} t={t} />
+        )}
         {/*state === "Edited" && <OutputPreview setState={setState} t={t} />*/}
       </div>
     </div>

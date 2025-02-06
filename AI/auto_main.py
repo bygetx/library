@@ -21,6 +21,7 @@ def auto_run_pipeline():
         "reverse_sort_image_files": False,  # Reverse the sort of image files
         "mirror_image": False,  # Whether the image is mirrored
         "flip_image": False,  # Whether the image is flipped
+        "language": "ar",  # Language for file names
     }
 
     # Prompt user for changes to defaults (optional)
@@ -40,6 +41,7 @@ def auto_run_pipeline():
         model_path=default_params["model_path"],
         input_path=default_params["input_path"],
         output_path=default_params["output_path"],
+        language=default_params["language"],
     )
 
     pipeline.pipeline(

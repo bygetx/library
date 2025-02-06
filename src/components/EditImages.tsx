@@ -1,14 +1,17 @@
 import { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 
 interface EditImagesProps {
   setState: (state: string) => void;
+  filename: string;
   t: TFunction;
 }
 
-const EditImages: React.FC<EditImagesProps> = ({ setState, t }) => {
+const EditImages: React.FC<EditImagesProps> = ({ setState, filename, t }) => {
   const [includeCroppedImages, setIncludeCroppedImages] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const { i18n } = useTranslation();
 
   const handleDownload = async () => {
     const pdfFilePath = localStorage.getItem("pdf_file");
@@ -30,18 +33,19 @@ const EditImages: React.FC<EditImagesProps> = ({ setState, t }) => {
           pdfBookPath: pdfFilePath,
           imagesFolderPath: imagesFolderPath,
           includeCroppedImages: includeCroppedImages,
+          language: i18n.language,
+          filename: filename,
         }),
       });
 
       if (response.ok) {
         const blob = await response.blob();
         const contentType = response.headers.get("Content-Type");
-        let filename = "downloaded_file";
 
         if (contentType === "application/pdf") {
           filename += ".pdf";
         } else if (contentType === "application/zip") {
-          filename = "downloaded_files.zip";
+          filename += ".zip";
         }
 
         const url = window.URL.createObjectURL(blob);

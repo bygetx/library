@@ -36,6 +36,7 @@ def main():
     parser.add_argument("--reverse_sort_image_files", type=str2bool, default=False, help="Reverse sort image files.")
     parser.add_argument("--mirror_image", type=str2bool, default=False, help="Mirror the image (default: False).")
     parser.add_argument("--flip_image", type=str2bool, default=False, help="Flip the image (default: False).")
+    parser.add_argument("--language", type=str, default="ar", help="Language for file names (default: ar).")
     
     args = parser.parse_args()
     print("args")
@@ -45,7 +46,7 @@ def main():
     print("args")
 
     # Initialize the pipeline
-    pipeline = Pipeline(args.model_path, args.input_path, args.output_path)
+    pipeline = Pipeline(args.model_path, args.input_path, args.output_path, args.language)
 
     # Run the pipeline
     pipeline.pipeline(

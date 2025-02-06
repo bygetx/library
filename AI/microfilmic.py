@@ -15,7 +15,7 @@ import re
 
 import tempfile
 class Pipeline:
-    def __init__(self, model_path, input_path, output_path):
+    def __init__(self, model_path, input_path, output_path, language):
         # Load the YOLO model
         Image.MAX_IMAGE_PIXELS = None
         print(os.path.abspath(os.getcwd()))  
@@ -24,7 +24,18 @@ class Pipeline:
         self.model = YOLO(model_path)
         self.input_path = input_path
         self.output_path = output_path
+        self.language = language
+        self.language_map = {
+            "page":
+                { "ar":"صفحة",
+                    "en":"page"
+                    },
+        }
         
+    def extract_page_number(self, filename):
+        word = self.language_map["page"].get(self.language, "page")
+        match = re.search(rf'{word}_(\d+)', os.path.basename(filename))
+        return int(match.group(1)) if match else float('inf')
 
     def preprocess(self, img_path, mirror_image=False):
         """
@@ -62,7 +73,7 @@ class Pipeline:
         img /= 255.0  # Normalize to [0, 1]
         img = img.unsqueeze(0)  # Add batch dimension
 
-        return img, orig_width, orig_height, new_width, new_height
+        return img, (orig_width, orig_height), (new_width, new_height)
 
     def run_inference(self, img , original_shape , new_shape, padding):
         """
@@ -135,9 +146,7 @@ class Pipeline:
         """
         Perform preprocessing, inference, and plot results.
         """
-        img, orig_width, orig_height, new_width, new_height = self.preprocess(image_path, mirror_image)
-        original_shape = (orig_width, orig_height)
-        new_shape = (new_width, new_height)
+        img, original_shape, new_shape = self.preprocess(image_path, mirror_image)
         boxes = self.run_inference(img,original_shape , new_shape, padding)
         print("boxes_insideeee: ", boxes)
         original_img = Image.open(image_path)
@@ -163,7 +172,7 @@ class Pipeline:
         return bboxes
 
 
-    def crop_and_save(self, original_img, bboxes,page_count , output_folder, right_to_left = True , orientation = "horizontal" , transposition = "clockwise"):
+    def crop_and_save(self, original_img, bboxes,page_count , output_folder, right_to_left = True , orientation = "horizontal" , transposition = "clockwise", flip_image = False):
         """
         Crop and save images based on bounding boxes.
         """
@@ -171,6 +180,8 @@ class Pipeline:
         for i, bbox in enumerate(bboxes):
             x1, y1, x2, y2, conf, cls = bbox
             cropped_img = original_img.crop((x1, y1, x2, y2))
+            if flip_image:
+                cropped_img = cropped_img.rotate(180, expand=True)
             if orientation == "vertical":
                 if transposition == "clockwise":
                     cropped_img = cropped_img.rotate(90, expand=True)
@@ -178,7 +189,7 @@ class Pipeline:
                     cropped_img = cropped_img.rotate(-90, expand=True)
 
             os.makedirs(output_folder , exist_ok=True)
-            output_path = os.path.join(output_folder, f"page_{page_count}.png")
+            output_path = os.path.join(output_folder, self.language_map['page'].get(self.language, "page") + f"_{page_count}.png")
             cropped_img.save(output_path)
             page_count += 1
         return page_count
@@ -217,20 +228,20 @@ class Pipeline:
             original_img, boxes = self.one_im(image_path , padding, mirror_image,plot_image)
             print('boxes: ', boxes)
             output_folder = os.path.join(self.output_path, book_name)
-            page_count = self.crop_and_save(original_img , boxes, page_count ,output_folder , right_to_left , orientation , transposition )
+            page_count = self.crop_and_save(original_img , boxes, page_count ,output_folder , right_to_left , orientation , transposition, flip_image )
 
         if generate_pdf:
             pdf_images = []
-            #cropped_images = sorted(glob.glob(os.path.join(output_path, "**", "*.png"), recursive=True))
             cropped_images = sorted(glob.glob(os.path.join(output_folder, "**", "*.png"), recursive=True),
-                            key=lambda x: int(re.search(r'page_(\d+)', os.path.basename(x)).group(1)),
-                            reverse=reverse_sort_image_files)
+                                key=lambda x: self.extract_page_number(x),
+                                reverse=reverse_sort_image_files
+                            )
             for img_path in cropped_images:
-                img = Image.open(img_path).convert("RGB")  # Convert to RGB to ensure compatibility with PDF
+                img = Image.open(img_path).convert("RGB")
                 pdf_images.append(img)
 
             if pdf_images:
-                pdf_path = os.path.join(self.output_path, f"{book_name}_output.pdf")
+                pdf_path = os.path.join(self.output_path, f"{book_name}.pdf")
                 pdf_images[0].save(pdf_path, save_all=True, append_images=pdf_images[1:])
                 print(f"PDF saved at: {pdf_path}")
 
