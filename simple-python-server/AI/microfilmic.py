@@ -213,7 +213,7 @@ class Pipeline:
         #extract book if it is rar of zip
         if book_path.endswith(".rar") or book_path.endswith(".zip"):
             book_path = self.extract_book(book_path)
-
+            
         if not os.path.isdir(book_path):
             print("book path is not a folder" , book_path)
             raise Exception("book path is not a folder")

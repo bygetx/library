@@ -1,3 +1,11 @@
+const {
+  INPUT_FOLDER_PATH,
+  AI_MAIN_PATH,
+  OUTPUT_FOLDER_PATH,
+  MODEL_PATH,
+} = require("./constants.js");
+
+const multer = require("multer");
 const express = require("express");
 const bodyParser = require("body-parser");
 const cors = require("cors");
@@ -8,6 +16,7 @@ const path = require("path");
 
 const app = express();
 const port = 3000;
+let folderName = "";
 
 // Enable CORS for all origins (or you can specify specific origins)
 app.use(cors());
@@ -17,36 +26,106 @@ app.use((req, res, next) => {
   next();
 });
 
-//save a variable in app
-const language_map = {};
-app.set("language_map", language_map);
+const map_transposition = { false: "clockwise", true: "counterclockwise" };
+const map_orientation = { false: "horizontal", true: "vertical" };
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const folderName = req.body.folderPath;
+    if (!folderName) return cb(new Error("Missing folderPath"), "");
+
+    const uploadPath = path.join(INPUT_FOLDER_PATH, folderName);
+
+    if (fs.existsSync(uploadPath)) {
+      fs.rmSync(uploadPath, { recursive: true });
+    }
+
+    fs.mkdirSync(uploadPath, { recursive: true });
+
+    cb(null, uploadPath);
+  },
+  filename: (req, file, cb) => {
+    cb(null, Buffer.from(file.originalname, "latin1").toString("utf8"));
+  },
+});
+const upload = multer({ storage });
 
 app.use(bodyParser.json());
-const mappp1 = { false: "clockwise", true: "counterclockwise" };
-const mappp2 = { false: "horizontal", true: "vertical" };
+
+app.get("/image/:fileNumber", (req, res) => {
+  if (!folderName) {
+    return res.status(400).json({ error: "No folder uploaded yet" });
+  }
+
+  const folderPath = path.join(INPUT_FOLDER_PATH, folderName);
+
+  if (!fs.existsSync(folderPath)) {
+    return res.status(404).json({ error: "Folder not found" });
+  }
+
+  const files = fs
+    .readdirSync(folderPath, { encoding: "utf8" })
+    .filter((file) => {
+      return fs.statSync(path.join(folderPath, file)).isFile();
+    })
+    .sort();
+
+  const fileNumber = parseInt(req.params.fileNumber, 10);
+
+  if (isNaN(fileNumber) || fileNumber < 1) {
+    return res.status(400).json({ error: "Invalid file number" });
+  }
+
+  const totalFiles = files.length;
+
+  if (fileNumber > totalFiles) {
+    return res.status(400).json({
+      error: "Page number out of range",
+      bounds: { min: 1, max: totalFiles },
+    });
+  }
+
+  const fileName = files[fileNumber - 1];
+  const filePath = path.join(folderPath, fileName);
+
+  res.setHeader(
+    "Content-Disposition",
+    `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`
+  );
+  res.sendFile(filePath, { root: "." });
+});
+
+app.post("/upload-folder", upload.array("files"), (req, res) => {
+  folderName = req.body.folderPath;
+
+  if (!folderName) {
+    return res.status(400).json({ error: "Missing folderPath in request" });
+  }
+
+  res.json({ message: `Folder '${folderName}' uploaded successfully!` });
+});
 
 app.post("/process-images", (req, res) => {
   const { folderPath, chosenParams, language } = req.body;
   try {
     const command = [
       "python3",
-      "AI/main.py",
+      AI_MAIN_PATH,
       "--input_path",
-      folderPath,
+      path.join(INPUT_FOLDER_PATH, folderPath),
       "--output_path",
-      "./output",
+      OUTPUT_FOLDER_PATH,
       "--model_path",
-      "./AI/yolo11n.pt",
+      MODEL_PATH,
       "--book_name",
       chosenParams.book_name,
       "--mirror_image",
       String(chosenParams.mirror_image),
       "--transposition",
-      mappp1[chosenParams.transposition],
+      map_transposition[chosenParams.transposition],
       "--right_to_left",
       String(chosenParams.right_to_left),
       "--orient",
-      mappp2[chosenParams.orient],
+      map_orientation[chosenParams.orient],
       "--padding",
       String(chosenParams.padding),
       "--reverse_sort_image_files",
@@ -89,29 +168,6 @@ app.post("/process-images", (req, res) => {
 });
 
 app.use(express.json());
-app.post("/locales/:lng/:ns.missing.json", (req, res) => {
-  const { lng, ns } = req.params;
-  const missingKeys = req.body;
-
-  console.log("__dirname", __dirname);
-  const dir = path.join(__dirname, "public", "locales", lng);
-  const filePath = path.join(dir, `${ns}.missing.json`);
-
-  // Create folder if it doesn't exist
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-
-  // Append missing keys or create the file if it doesn't exist
-  let data = {};
-  if (fs.existsSync(filePath)) {
-    data = JSON.parse(fs.readFileSync(filePath));
-  }
-  const updatedData = { ...data, ...missingKeys };
-
-  fs.writeFileSync(filePath, JSON.stringify(updatedData, null, 2));
-  res.status(200).send("Missing keys saved.");
-});
 
 app.post("/download-pdf", (req, res) => {
   const { pdfBookPath, imagesFolderPath, includeCroppedImages, filename } =
@@ -146,12 +202,14 @@ app.post("/download-pdf", (req, res) => {
     archive.directory(imagesFolderPath, filename);
     archive.finalize();
   } else {
-    console.log("pdfBookPath link of download pdf", pdfBookPath);
     res.download(pdfBookPath, filename + ".pdf", (err) => {
       if (err) {
+        console.log("err");
+        console.log(err);
         res.status(500).send("Error downloading the file");
       }
     });
+    console.log("pdfBookPath link of download pdf", pdfBookPath);
   }
 });
 

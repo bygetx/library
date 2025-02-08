@@ -16,7 +16,7 @@ const EditImages: React.FC<EditImagesProps> = ({ setState, filename, t }) => {
   const handleDownload = async () => {
     const pdfFilePath = localStorage.getItem("pdf_file");
     const imagesFolderPath = localStorage.getItem("images_folder");
-
+    
     if (!pdfFilePath) {
       alert(t("no_file_path_available_in_localStorage"));
       return;

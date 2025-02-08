@@ -4,8 +4,9 @@ import { InfoIconWithTooltip } from "icon-with-tooltip";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { TFunction } from "i18next";
 
-const OptionsAndImagePreview: React.FC<{
+interface OptionsAndImagePreviewProps {
   selectedImage: string | null;
+  setSelectedImage: React.Dispatch<React.SetStateAction<string | null>>;
   chosenParams: { [key: string]: any };
   setChosenParams: React.Dispatch<
     React.SetStateAction<{
@@ -20,9 +21,19 @@ const OptionsAndImagePreview: React.FC<{
     }>
   >;
   t: TFunction;
-}> = ({ selectedImage, chosenParams, setChosenParams, t }) => {
+}
+
+const OptionsAndImagePreview: React.FC<OptionsAndImagePreviewProps> = ({
+  selectedImage,
+  setSelectedImage,
+  chosenParams,
+  setChosenParams,
+  t,
+}) => {
+  const [fileNumber, setFileNumber] = useState<number>(1);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [imageDescription, setImageDescription] = useState<string>("");
+
   const handleParamChange = (
     param: string,
     value: string | Boolean | number
@@ -43,15 +54,54 @@ const OptionsAndImagePreview: React.FC<{
     flip_image: t("tooltip.flip_image"),
   };
 
-  // Function to trigger preview
-  const handlePreview = () => {
-    preview(
-      selectedImage,
-      { ...chosenParams, imageDescription },
-      setPreviewImage,
-      setImageDescription,
-      t
-    ); // Include imageDescription
+  const fetchImageForFileNumber = (f_number: number): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      fetch(`http://localhost:3000/image/${f_number}`, {
+        headers: { Accept: "image/*" },
+      })
+        .then((response) => {
+          if (!response.ok) {
+            return response.json().then((errorData) => {
+              if (errorData.error === "Page number out of range") {
+                alert(
+                  t("file_number_out_of_range", {
+                    min: errorData.bounds.min,
+                    max: errorData.bounds.max,
+                  })
+                );
+              }
+              throw new Error(errorData.error);
+            });
+          }
+          return response.blob();
+        })
+        .then((imageBlob) => {
+          const imageUrl = URL.createObjectURL(imageBlob);
+          resolve(imageUrl);
+        })
+        .catch((error) => {
+          console.error("Error fetching image:", error);
+          reject(error);
+        });
+    });
+  };
+
+  const handlePreview = async () => {
+    if (fileNumber && fileNumber > 0) {
+      try {
+        const imageUrl = await fetchImageForFileNumber(fileNumber);
+        setSelectedImage(imageUrl);
+        preview(
+          imageUrl, // Use the freshly retrieved image URL
+          { ...chosenParams, imageDescription },
+          setPreviewImage,
+          setImageDescription,
+          t
+        );
+      } catch (error) {
+        console.error("Preview failed:", error);
+      }
+    }
   };
 
   return (
@@ -71,6 +121,25 @@ const OptionsAndImagePreview: React.FC<{
                 id="bookName"
                 value={chosenParams.book_name}
                 onChange={(e) => handleParamChange("book_name", e.target.value)}
+                className="form-control"
+              />
+            </div>
+
+            {/* Page Number */}
+            <div className="mb-3">
+              <label htmlFor="pageNumber" className="form-label">
+                {t("page_number_to_preview")}
+              </label>
+              <input
+                type="number"
+                id="pageNumber"
+                value={fileNumber}
+                onChange={(e) => {
+                  const newFileNumber = parseInt(e.target.value, 10);
+                  if (!isNaN(newFileNumber) && newFileNumber > 0) {
+                    setFileNumber(newFileNumber);
+                  }
+                }}
                 className="form-control"
               />
             </div>

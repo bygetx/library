@@ -14,6 +14,7 @@
     "processing_image": "Processing image"
   },
   "error_processing_images": "Error Processing Images",
+  "file_number_out_of_range": "page number out of range! Please choose a number between {{min}} and {{max}}.",
   "flip_image": "Flip Image",
   "image_preview": "Image Preview",
   "include_cropped_images": "Include Cropped Images",
@@ -30,6 +31,7 @@
     "optional_message": "undefined"
   },
   "padding": "Padding",
+  "page_number_to_preview": "Page Number To Preview",
   "preview": "Preview",
   "process_images": "Process Images",
   "produce_another_book?": "Produce Another Book?",

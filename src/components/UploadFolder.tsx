@@ -18,7 +18,6 @@ const UploadFolder: React.FC<UploadFolderProps> = ({
 }) => {
   const [folderPath, setFolderPath] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false); // Loading state
   const [error, setError] = useState<string | null>(null); // Error state
 
@@ -46,17 +45,15 @@ const UploadFolder: React.FC<UploadFolderProps> = ({
   });
 
   // Handle folder selection
-  const handleFolderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFolderChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setLoading(true); // Set loading state when folder is being processed
     setError(null); // Reset error
 
-    handleFolderSelect(
-      e,
+    handleFolderSelect({
+      event,
       setFolderPath,
-      setImageFiles,
-      setSelectedImage,
       setChosenParams
-    );
+    });
     setLoading(false);
   };
 
@@ -90,6 +87,7 @@ const UploadFolder: React.FC<UploadFolderProps> = ({
         <>
           <OptionsAndImagePreview
             selectedImage={selectedImage}
+            setSelectedImage= {setSelectedImage}
             chosenParams={chosenParams}
             setChosenParams={setChosenParams}
             t={t}

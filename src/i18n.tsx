@@ -24,10 +24,6 @@ i18n
       escapeValue: false,
     },
     saveMissing: true, // Automatically detect missing translations
-    backend: {
-      loadPath: "/locales/{{lng}}/{{ns}}.json",
-      addPath: "/locales/{{lng}}/{{ns}}.missing.json",
-    },
   });
 
 export default i18n;

@@ -14,6 +14,7 @@
     "processing_image": "جاري معالجة الصورة"
   },
   "error_processing_images": "مشكلة في معالجة الصور",
+  "file_number_out_of_range": "رقم الصفحة خارج النطاق! الرجاء الاختيار بين {{min}} و {{max}}.",
   "flip_image": "قلب الصورة",
   "image_preview": "معاينة الصورة",
   "include_cropped_images": "تشمل الصور المقتطعة",
@@ -30,6 +31,7 @@
     "optional_message": "undefined"
   },
   "padding": "التوسيع",
+  "page_number_to_preview": "رقم الصفحة للمعاينة",
   "preview": "معاينة",
   "process_images": "معالجة الصور",
   "produce_another_book?": "إنتاج كتاب آخر؟",

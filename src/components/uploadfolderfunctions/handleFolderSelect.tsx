@@ -1,8 +1,6 @@
-export const handleFolderSelect = (
-  event: React.ChangeEvent<HTMLInputElement>,
-  setFolderPath: (path: string) => void,
-  setImageFiles: (files: File[]) => void,
-  setSelectedImage: (image: string | null) => void,
+type HandleFolderSelectProps = {
+  event: React.ChangeEvent<HTMLInputElement>;
+  setFolderPath: (path: string) => void;
   setChosenParams: React.Dispatch<
     React.SetStateAction<{
       book_name: string;
@@ -14,34 +12,44 @@ export const handleFolderSelect = (
       mirror_image: boolean;
       flip_image: boolean;
     }>
-  >
-) => {
+  >;
+};
+
+export const handleFolderSelect = async ({
+  event,
+  setFolderPath,
+  setChosenParams,
+}: HandleFolderSelectProps) => {
   const files = Array.from(event.target.files || []);
+  if (files.length === 0) return;
 
-  if (files.length > 0) {
-    // Get the path relative to the folder
-    const webkitRelativePath = files[0].webkitRelativePath;
-    const folderPath = webkitRelativePath.split("/")[0];
+  const backendUrl = "http://localhost:3000/upload-folder";
 
-    const images_folder = "./test_images";
+  const folderPath = files[0].webkitRelativePath.split("/")[0];
 
-    const absoluteFolderPath = `${images_folder}/${folderPath}`.replace(
-      /\/+/g,
-      "/"
-    );
+  setFolderPath(folderPath);
+  setChosenParams((prev) => ({
+    ...prev,
+    book_name: folderPath,
+  }));
 
-    setFolderPath(absoluteFolderPath);
+  const formData = new FormData();
+  formData.append("folderPath", folderPath);
 
-    const imageFiles = files.filter((file) =>
-      ["image/png", "image/jpg", "image/jpeg"].includes(file.type)
-    );
-    setImageFiles(imageFiles);
-    setSelectedImage(
-      imageFiles.length > 0 ? URL.createObjectURL(imageFiles[0]) : null
-    );
-    setChosenParams((prev) => ({
-      ...prev,
-      book_name: folderPath ? folderPath.split(/[\\/]/).pop() || "" : "",
-    }));
+  files.forEach((file) => {
+    formData.append("files", file, file.webkitRelativePath);
+  });
+
+  try {
+    const response = await fetch(backendUrl, {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) throw new Error("Failed to upload folder");
+
+    console.log("Folder uploaded successfully!");
+  } catch (error) {
+    console.error("Upload error:", error);
   }
 };
