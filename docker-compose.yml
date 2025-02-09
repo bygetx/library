@@ -1,0 +1,12 @@
+version: "3.3"
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "4173:4173"
+
+  express-ai-server:
+    build: ./backend
+    ports:
+      - "3000:3000"

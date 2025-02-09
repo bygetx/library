@@ -149,3 +149,47 @@ to add the missing translations:
 ```bash
   npx i18next -c i18next-parser.config.cjs
 ```
+
+## Docker Setup
+
+To build and dockerize the app, follow these steps:
+
+1. **Ensure You Have `requests` Version 2.31.0**
+
+   The app requires `requests` version 2.31.0. If you have a different version, follow these steps to uninstall and reinstall it:
+
+   - **Uninstall the current version of `requests`:**
+
+     ```bash
+     pip uninstall requests
+     ```
+
+   - **Install `requests` version 2.31.0:**
+
+     ```bash
+     pip install requests==2.31.0
+     ```
+
+2. **Build the Docker Image**
+
+   Once `requests` is set up, build the Docker image using `docker-compose`:
+
+   ```bash
+   docker-compose build
+   ```
+
+3. **Run the Docker Container**
+
+After building the image, you can run the container with one of the following commands:
+
+- **To run it in the foreground:**
+
+```bash
+docker-compose up
+```
+
+- **To run it in the background (detached mode):**
+
+```bash
+docker-compose up -d
+```
